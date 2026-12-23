@@ -22,6 +22,8 @@ public class Menu extends Screen {
 
     @Override
     protected void init() {
+        addRenderableWidget(Button.builder(Component.literal("HUD »"), b -> minecraft.setScreen(new HudScreen()))
+                .bounds(left() + 282, top() + 5, 52, 20).build());
         toggle(0, () -> Mod.noPush, v -> Mod.noPush = v);
         toggle(1, () -> Mod.fastPlace, v -> Mod.fastPlace = v);
         toggle(2, () -> Mod.errorKiller, v -> Mod.errorKiller = v);

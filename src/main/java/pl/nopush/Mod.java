@@ -43,6 +43,11 @@ public class Mod implements ClientModInitializer {
     public void onInitializeClient() {
         instance = this;
         load();
+        Hud.load();
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("nopush", "hud"), (g, tracker) -> {
+                    if (!(Minecraft.getInstance().screen instanceof HudScreen)) Hud.draw(g, false);
+                });
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Nemos Helper",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N,
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nopush", "main"))));
