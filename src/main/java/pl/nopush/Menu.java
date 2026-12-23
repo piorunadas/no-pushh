@@ -22,6 +22,10 @@ public class Menu extends Screen {
 
     @Override
     protected void init() {
+        addRenderableWidget(Button.builder(Component.literal(Mod.COLOR_NAMES[Math.floorMod(Mod.color, 6)]), b -> {
+            Mod.color = Math.floorMod(Mod.color + 1, 6);
+            b.setMessage(Component.literal(Mod.COLOR_NAMES[Mod.color]));
+        }).bounds(left() + 6, top() + 5, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("HUD »"), b -> minecraft.setScreen(new HudScreen()))
                 .bounds(left() + 282, top() + 5, 52, 20).build());
         toggle(0, () -> Mod.noPush, v -> Mod.noPush = v);
@@ -40,9 +44,9 @@ public class Menu extends Screen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
         int x = left(), y = top();
         g.fill(0, 0, width, height, 0xA0000000);
-        g.fill(x - 1, y - 1, x + 341, y + 185, 0xFF8B5CF6);
+        g.fill(x - 1, y - 1, x + 341, y + 185, Mod.accent());
         g.fill(x, y, x + 340, y + 184, 0xFA0E0E15);
-        g.fillGradient(x, y, x + 340, y + 30, 0xFF4C2A99, 0xFF1D1B2A);
+        g.fillGradient(x, y, x + 340, y + 30, (Mod.accent() >> 1 & 0x7F7F7F) | 0xFF000000, 0xFF1D1B2A);
         boolean[] on = {Mod.noPush, Mod.fastPlace, Mod.errorKiller, Mod.autoLever};
         for (int i = 0; i < 4; i++) {
             int row = y + 38 + i * 36;
@@ -56,13 +60,13 @@ public class Menu extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         int x = left(), y = top();
-        g.drawCenteredString(font, "§lNemos §r§dHelper", width / 2, y + 11, 0xFFFFFFFF);
+        g.drawCenteredString(font, "§lNemos §r Helper", width / 2, y + 11, 0xFFFFFFFF);
         for (int i = 0; i < 4; i++) {
             g.drawString(font, NAMES[i], x + 18, y + 44 + i * 36, 0xFFFFFFFF);
             g.drawString(font, INFO[i], x + 18, y + 56 + i * 36, 0xFF8E8BA8);
         }
         String[] headers = {"Fast place", "Error killer", "Auto lever"};
-        for (int i = 0; i < 3; i++) g.drawString(font, headers[i], x + 210, y + 46 + i * 44, 0xFFC4B5FD);
+        for (int i = 0; i < 3; i++) g.drawString(font, headers[i], x + 210, y + 46 + i * 44, Mod.accent());
     }
 
     private void toggle(int row, BooleanSupplier get, Consumer<Boolean> set) {

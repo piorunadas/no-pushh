@@ -84,7 +84,7 @@ public class Hud {
             int px = Math.max(0, Math.min(x[i], g.guiWidth() - width(list)));
             int py = Math.max(0, Math.min(y[i], g.guiHeight() - list.size() * 10 - 4));
             g.fill(px, py, px + width(list), py + list.size() * 10 + 3, 0x90101018);
-            g.fill(px, py, px + 2, py + list.size() * 10 + 3, 0xFF8B5CF6);
+            g.fill(px, py, px + 2, py + list.size() * 10 + 3, Mod.accent());
             for (int n = 0; n < list.size(); n++) {
                 g.drawString(Minecraft.getInstance().font, list.get(n), px + 5, py + 3 + n * 10, 0xFFFFFFFF);
             }

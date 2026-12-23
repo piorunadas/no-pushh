@@ -32,6 +32,13 @@ public class Mod implements ClientModInitializer {
     public static boolean noPush = true, fastPlace = false, errorKiller = false, autoLever = false;
     public static int delay = 2, placeDelay = 1;
     public static double reach = 4.5;
+    public static int color = 0;
+    static final int[] COLORS = {0xFF8B5CF6, 0xFF3B82F6, 0xFF22C55E, 0xFFEF4444, 0xFFF97316, 0xFFEC4899};
+    static final String[] COLOR_NAMES = {"Fiolet", "Niebieski", "Zielony", "Czerwony", "Pomarańcz", "Róż"};
+
+    static int accent() {
+        return COLORS[Math.floorMod(color, COLORS.length)];
+    }
 
     private int step, wait, blockSlot, oldSlot, ownWater, ticks;
     private BlockPos lever;
@@ -261,6 +268,7 @@ public class Mod implements ClientModInitializer {
         c.setProperty("errorKiller", "" + errorKiller);
         c.setProperty("autoLever", "" + autoLever);
         c.setProperty("delay", "" + delay);
+        c.setProperty("color", "" + color);
         c.setProperty("placeDelay", "" + placeDelay);
         c.setProperty("reach", "" + reach);
         try (Writer w = Files.newBufferedWriter(file())) {
@@ -278,6 +286,7 @@ public class Mod implements ClientModInitializer {
             errorKiller = Boolean.parseBoolean(c.getProperty("errorKiller"));
             autoLever = Boolean.parseBoolean(c.getProperty("autoLever"));
             delay = Integer.parseInt(c.getProperty("delay"));
+            color = Integer.parseInt(c.getProperty("color", "0"));
             placeDelay = Integer.parseInt(c.getProperty("placeDelay", "1"));
             reach = Double.parseDouble(c.getProperty("reach"));
         } catch (IOException | RuntimeException ignored) {
