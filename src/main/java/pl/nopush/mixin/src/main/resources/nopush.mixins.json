@@ -1,1 +1,0 @@
-{"required":true,"package":"pl.nopush.mixin","compatibilityLevel":"JAVA_21","client":["EntityMixin","MinecraftAccessor"],"injectors":{"defaultRequire":1}}
