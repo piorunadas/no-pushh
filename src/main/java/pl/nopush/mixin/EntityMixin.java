@@ -13,6 +13,6 @@ public class EntityMixin {
     private void nopush$cancel(Entity other, CallbackInfo ci) {
         Object self = this;
         Object me = Minecraft.getInstance().player;
-        if (me != null && (self == me || other == me)) ci.cancel();
+        if (pl.nopush.Mod.noPush && me != null && (self == me || other == me)) ci.cancel();
     }
 }
