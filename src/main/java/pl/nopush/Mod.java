@@ -37,6 +37,7 @@ public class Mod implements ClientModInitializer {
     private BlockPos lever;
     private Direction face;
     private Set<BlockPos> known;
+    private int tries;
 
     @Override
     public void onInitializeClient() {
@@ -115,15 +116,16 @@ public class Mod implements ClientModInitializer {
         if (step != 0) return true;
         LocalPlayer p = mc.player;
         if (!errorKiller || p == null || !(p.getMainHandItem().getItem() instanceof BlockItem)
-                || !(mc.hitResult instanceof BlockHitResult hit)) return false;
-        BlockState state = mc.level.getBlockState(hit.getBlockPos());
-        if (!(state.getBlock() instanceof LeverBlock)) return false;
+                || !(mc.hitResult instanceof BlockHitResult)) return false;
+        BlockPos found = leverNearCrosshair(mc, p);
+        if (found == null) return false;
+        BlockState state = mc.level.getBlockState(found);
         if (find(p, Items.WATER_BUCKET) < 0) {
             say(p, "Error killer: brak wiadra z wodą na pasku");
             return false;
         }
         say(p, "Error killer: start");
-        lever = hit.getBlockPos().immutable();
+        lever = found;
         AttachFace at = state.getValue(LeverBlock.FACE);
         face = at == AttachFace.FLOOR ? Direction.UP : at == AttachFace.CEILING ? Direction.DOWN
                 : state.getValue(LeverBlock.FACING);
@@ -134,10 +136,35 @@ public class Mod implements ClientModInitializer {
         return true;
     }
 
+    // dźwignia w zasięgu, najbliżej linii patrzenia (do 1,2 bloku od celownika)
+    private static BlockPos leverNearCrosshair(Minecraft mc, LocalPlayer p) {
+        Vec3 eye = p.getEyePosition();
+        Vec3 view = p.getViewVector(1);
+        double range = p.blockInteractionRange();
+        BlockPos best = null;
+        double bestDist = 1.2;
+        for (BlockPos pos : BlockPos.betweenClosed(p.blockPosition().offset(-5, -5, -5), p.blockPosition().offset(5, 6, 5))) {
+            if (!(mc.level.getBlockState(pos).getBlock() instanceof LeverBlock)) continue;
+            Vec3 to = Vec3.atCenterOf(pos).subtract(eye);
+            double along = to.dot(view);
+            if (along < 0 || to.length() > range + 0.5) continue;
+            double off = to.subtract(view.scale(along)).length();
+            if (off < bestDist) {
+                bestDist = off;
+                best = pos.immutable();
+            }
+        }
+        return best;
+    }
+
     // przerwa 0 = cała sekwencja w jednym ticku
     private void run(Minecraft mc) {
         do {
+            // obrót tylko na czas pakietu, kamera zostaje na miejscu
+            float yaw = mc.player.getYRot(), pitch = mc.player.getXRot();
             errorStep(mc, mc.player);
+            mc.player.setYRot(yaw);
+            mc.player.setXRot(pitch);
         } while (step != 0 && delay == 0);
     }
 
@@ -196,15 +223,26 @@ public class Mod implements ClientModInitializer {
             say(p, "Auto lever: brak dźwigni");
             return;
         }
+        // najpierw ściany widoczne z miejsca gracza
         for (Direction d : Direction.values()) {
             BlockPos support = water.relative(d.getOpposite());
             if (!mc.level.getBlockState(support).isFaceSturdy(mc.level, support, d)) continue;
+            float yaw = p.getYRot(), pitch = p.getXRot();
+            if (!aim(p, water, d)) continue;
             int before = p.getInventory().getSelectedSlot();
             if (!off) p.getInventory().setSelectedSlot(slot);
             place(mc, water, d, off ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
             p.getInventory().setSelectedSlot(before);
+            p.setYRot(yaw);
+            p.setXRot(pitch);
+            // jeśli woda nadal jest, spróbujemy jeszcze raz w następnym ticku
+            if (mc.level.getFluidState(water).isSource() && ++tries < 5) known.remove(water);
+            else tries = 0;
             return;
         }
+        say(p, "Auto lever: nie widzę ściany przy wodzie");
+        if (++tries < 5) known.remove(water);
+        else tries = 0;
     }
 
     private static Path file() {

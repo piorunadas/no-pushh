@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
 }
 
-version = '1.0.0'
+version = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
 group = 'pl.nopush'
 
 dependencies {
@@ -14,4 +14,12 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
+}
+
+processResources {
+    def v = project.version
+    inputs.property 'v', v
+    filesMatching('fabric.mod.json') {
+        expand(v: v)
+    }
 }
