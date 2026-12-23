@@ -30,7 +30,7 @@ import java.util.*;
 
 public class Mod implements ClientModInitializer {
     public static boolean noPush = true, fastPlace = false, errorKiller = false, autoLever = false;
-    public static int delay = 2;
+    public static int delay = 2, placeDelay = 1;
     public static double reach = 4.5;
 
     private int step, wait, blockSlot, oldSlot, ownWater, ticks;
@@ -40,8 +40,9 @@ public class Mod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        instance = this;
         load();
-        KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Menu NoPush",
+        KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Nemos Helper",
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N,
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nopush", "main"))));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -55,9 +56,10 @@ public class Mod implements ClientModInitializer {
             if (mc.screen != null) return;
             if (mc.player.getMainHandItem().is(Items.WATER_BUCKET) && mc.options.keyUse.isDown()) ownWater = ticks + 30;
             if (fastPlace && mc.player.getMainHandItem().getItem() instanceof BlockItem) {
-                ((pl.nopush.mixin.MinecraftAccessor) mc).nopush$setRightClickDelay(0);
+                var click = (pl.nopush.mixin.MinecraftAccessor) mc;
+                if (click.nopush$getRightClickDelay() > placeDelay) click.nopush$setRightClickDelay(placeDelay);
             }
-            if (errorKiller) errorKiller(mc, mc.player);
+            if (step != 0) run(mc);
             // w trakcie sekwencji gra nie może sama klikać wiadrem
             if (step != 0) ((pl.nopush.mixin.MinecraftAccessor) mc).nopush$setRightClickDelay(10);
             if (autoLever && step == 0) autoLever(mc, mc.player);
@@ -102,25 +104,44 @@ public class Mod implements ClientModInitializer {
         mc.player.swing(hand);
     }
 
-    private void errorKiller(Minecraft mc, LocalPlayer p) {
-        if (step == 0) {
-            if (!mc.options.keyUse.isDown() || !(p.getMainHandItem().getItem() instanceof BlockItem)
-                    || !(mc.hitResult instanceof BlockHitResult hit)) return;
-            BlockState state = mc.level.getBlockState(hit.getBlockPos());
-            if (!(state.getBlock() instanceof LeverBlock)) return;
-            if (find(p, Items.WATER_BUCKET) < 0) {
-                say(p, "Error killer: brak wiadra z wodą na pasku");
-                return;
-            }
-            say(p, "Error killer: start");
-            lever = hit.getBlockPos().immutable();
-            AttachFace at = state.getValue(LeverBlock.FACE);
-            face = at == AttachFace.FLOOR ? Direction.UP : at == AttachFace.CEILING ? Direction.DOWN
-                    : state.getValue(LeverBlock.FACING);
-            blockSlot = oldSlot = p.getInventory().getSelectedSlot();
-            step = 1;
-            wait = 0;
+    private static Mod instance;
+
+    // wywoływane przy każdym prawym kliknięciu, zanim zrobi to gra
+    public static boolean onUse() {
+        return instance != null && instance.click(Minecraft.getInstance());
+    }
+
+    private boolean click(Minecraft mc) {
+        if (step != 0) return true;
+        LocalPlayer p = mc.player;
+        if (!errorKiller || p == null || !(p.getMainHandItem().getItem() instanceof BlockItem)
+                || !(mc.hitResult instanceof BlockHitResult hit)) return false;
+        BlockState state = mc.level.getBlockState(hit.getBlockPos());
+        if (!(state.getBlock() instanceof LeverBlock)) return false;
+        if (find(p, Items.WATER_BUCKET) < 0) {
+            say(p, "Error killer: brak wiadra z wodą na pasku");
+            return false;
         }
+        say(p, "Error killer: start");
+        lever = hit.getBlockPos().immutable();
+        AttachFace at = state.getValue(LeverBlock.FACE);
+        face = at == AttachFace.FLOOR ? Direction.UP : at == AttachFace.CEILING ? Direction.DOWN
+                : state.getValue(LeverBlock.FACING);
+        blockSlot = oldSlot = p.getInventory().getSelectedSlot();
+        step = 1;
+        wait = 0;
+        run(mc);
+        return true;
+    }
+
+    // przerwa 0 = cała sekwencja w jednym ticku
+    private void run(Minecraft mc) {
+        do {
+            errorStep(mc, mc.player);
+        } while (step != 0 && delay == 0);
+    }
+
+    private void errorStep(Minecraft mc, LocalPlayer p) {
         if (wait-- > 0) return;
         wait = delay;
         ownWater = ticks + 30;
@@ -197,6 +218,7 @@ public class Mod implements ClientModInitializer {
         c.setProperty("errorKiller", "" + errorKiller);
         c.setProperty("autoLever", "" + autoLever);
         c.setProperty("delay", "" + delay);
+        c.setProperty("placeDelay", "" + placeDelay);
         c.setProperty("reach", "" + reach);
         try (Writer w = Files.newBufferedWriter(file())) {
             c.store(w, null);
@@ -213,6 +235,7 @@ public class Mod implements ClientModInitializer {
             errorKiller = Boolean.parseBoolean(c.getProperty("errorKiller"));
             autoLever = Boolean.parseBoolean(c.getProperty("autoLever"));
             delay = Integer.parseInt(c.getProperty("delay"));
+            placeDelay = Integer.parseInt(c.getProperty("placeDelay", "1"));
             reach = Double.parseDouble(c.getProperty("reach"));
         } catch (IOException | RuntimeException ignored) {
         }
