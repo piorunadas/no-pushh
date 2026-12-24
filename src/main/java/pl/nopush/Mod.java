@@ -53,6 +53,7 @@ public class Mod implements ClientModInitializer {
         Hud.load();
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("nopush", "hud"), (g, tracker) -> {
+                    Esp.draw(g, tracker.getGameTimeDeltaPartialTick(true));
                     if (!(Minecraft.getInstance().screen instanceof HudScreen)) Hud.draw(g, false);
                 });
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Nemos Helper",
@@ -264,6 +265,10 @@ public class Mod implements ClientModInitializer {
     static void save() {
         Properties c = new Properties();
         c.setProperty("noPush", "" + noPush);
+        c.setProperty("tracerPlayers", "" + Esp.tracerPlayers);
+        c.setProperty("tracerMobs", "" + Esp.tracerMobs);
+        c.setProperty("tagPlayers", "" + Esp.tagPlayers);
+        c.setProperty("tagMobs", "" + Esp.tagMobs);
         c.setProperty("fastPlace", "" + fastPlace);
         c.setProperty("errorKiller", "" + errorKiller);
         c.setProperty("autoLever", "" + autoLever);
@@ -281,6 +286,10 @@ public class Mod implements ClientModInitializer {
         Properties c = new Properties();
         try (Reader r = Files.newBufferedReader(file())) {
             c.load(r);
+            Esp.tracerPlayers = Boolean.parseBoolean(c.getProperty("tracerPlayers"));
+            Esp.tracerMobs = Boolean.parseBoolean(c.getProperty("tracerMobs"));
+            Esp.tagPlayers = Boolean.parseBoolean(c.getProperty("tagPlayers"));
+            Esp.tagMobs = Boolean.parseBoolean(c.getProperty("tagMobs"));
             noPush = Boolean.parseBoolean(c.getProperty("noPush"));
             fastPlace = Boolean.parseBoolean(c.getProperty("fastPlace"));
             errorKiller = Boolean.parseBoolean(c.getProperty("errorKiller"));

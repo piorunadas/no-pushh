@@ -28,6 +28,10 @@ public class Menu extends Screen {
         }).bounds(left() + 6, top() + 5, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("HUD »"), b -> minecraft.setScreen(new HudScreen()))
                 .bounds(left() + 282, top() + 5, 52, 20).build());
+        esp(0, "Tracer gracze", () -> Esp.tracerPlayers, v -> Esp.tracerPlayers = v);
+        esp(1, "Tracer moby", () -> Esp.tracerMobs, v -> Esp.tracerMobs = v);
+        esp(2, "Tagi gracze", () -> Esp.tagPlayers, v -> Esp.tagPlayers = v);
+        esp(3, "Tagi moby", () -> Esp.tagMobs, v -> Esp.tagMobs = v);
         toggle(0, () -> Mod.noPush, v -> Mod.noPush = v);
         toggle(1, () -> Mod.fastPlace, v -> Mod.fastPlace = v);
         toggle(2, () -> Mod.errorKiller, v -> Mod.errorKiller = v);
@@ -75,6 +79,14 @@ public class Menu extends Screen {
             set.accept(!get.getAsBoolean());
             b.setMessage(text.get());
         }).bounds(left() + 146, top() + 43 + row * 36, 44, 20).build());
+    }
+
+    private void esp(int column, String name, BooleanSupplier get, Consumer<Boolean> set) {
+        Supplier<Component> text = () -> Component.literal((get.getAsBoolean() ? "§a" : "§7") + name);
+        addRenderableWidget(Button.builder(text.get(), b -> {
+            set.accept(!get.getAsBoolean());
+            b.setMessage(text.get());
+        }).bounds(left() + column * 86, top() + 190, 82, 20).build());
     }
 
     private void slider(int row, double value, DoubleConsumer set, Supplier<String> label) {

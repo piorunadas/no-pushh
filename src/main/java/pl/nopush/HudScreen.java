@@ -35,7 +35,7 @@ public class HudScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         // przy otwartym oknie gra nie śledzi przycisku, więc pytamy system
-        boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(org.lwjgl.glfw.GLFW.glfwGetCurrentContext(),
+        boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(minecraft.getWindow().handle(),
                 org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         if (down && !wasDown) {
             for (int i = 0; i < Hud.NAMES.length; i++) {

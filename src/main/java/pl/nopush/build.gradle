@@ -1,0 +1,25 @@
+plugins {
+    id 'fabric-loom' version '1.14-SNAPSHOT'
+}
+
+version = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+group = 'pl.nopush'
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.18.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.1+1.21.11'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+processResources {
+    def v = project.version
+    inputs.property 'v', v
+    filesMatching('fabric.mod.json') {
+        expand(v: v)
+    }
+}
