@@ -57,7 +57,7 @@ public class Mod implements ClientModInitializer {
                     if (!(Minecraft.getInstance().screen instanceof HudScreen)) Hud.draw(g, false);
                 });
         KeyMapping key = KeyBindingHelper.registerKeyBinding(new KeyMapping("Nemos Helper",
-                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N,
+                InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K,
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath("nopush", "main"))));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) if (mc.screen == null) mc.setScreen(new Menu());
